@@ -1,0 +1,174 @@
+@startuml class-before
+!theme plain
+title UIS — Диаграмма классов (до реинжиниринга)
+skinparam classAttributeIconSize 0
+hide circle
+
+package "uis.model" {
+    enum Role {
+        TEACHER
+        DEPARTMENT_HEAD
+        HR_OFFICER
+        -title : String
+        +getTitle() : String
+    }
+    enum Position {
+        ASSISTANT
+        SENIOR_LECTURER
+        ASSOCIATE_PROFESSOR
+        PROFESSOR
+        -title : String
+        -maxYearlyHours : int
+        +getTitle() : String
+        +getMaxYearlyHours() : int
+    }
+    enum AcademicDegree { NONE; CANDIDATE; DOCTOR }
+    enum AcademicTitle { NONE; ASSOCIATE_PROFESSOR; PROFESSOR }
+    enum PlanStatus { DRAFT; SUBMITTED; APPROVED }
+
+    class Teacher {
+        -id : int
+        -fullName : String
+        -position : Position
+        -department : Department
+        -degree : AcademicDegree
+        -title : AcademicTitle
+        -active : boolean
+        +setDegree(AcademicDegree)
+        +setTitle(AcademicTitle)
+        +dismiss()
+    }
+    class Department {
+        -id : int
+        -name : String
+        -teachers : List<Teacher>
+        -head : Teacher
+        +addTeacher(Teacher)
+        +setHead(Teacher)
+        +getTeachers() : List<Teacher>
+    }
+    class Course {
+        -code : String
+        -title : String
+    }
+    class TeachingAssignment {
+        -course : Course
+        -hours : int
+        +getHours() : int
+    }
+    class WorkloadPlan {
+        -teacher : Teacher
+        -academicYear : String
+        -assignments : List<TeachingAssignment>
+        -status : PlanStatus
+        +totalHours() : int
+        +addAssignment(Course, int)
+        +submit()
+        +approve()
+    }
+    class Publication {
+        -id : int
+        -title : String
+        -year : int
+        -journal : String
+        -authors : List<Teacher>
+        +addAuthor(Teacher)
+    }
+    class Account {
+        -login : String
+        -password : String
+        -role : Role
+        -owner : Teacher
+        +checkPassword(String) : boolean
+        +setRole(Role)
+    }
+    class Session {
+        -account : Account
+        +getRole() : Role
+        +getTeacher() : Teacher
+        +requireRole(Role...)
+    }
+}
+
+package "uis.repo" {
+    class UniversityRepository {
+        -teachers : Map<Integer, Teacher>
+        -departments : Map<Integer, Department>
+        -courses : Map<String, Course>
+        -accounts : Map<String, Account>
+        -plans : List<WorkloadPlan>
+        -publications : Map<Integer, Publication>
+        -nextId : int
+        +nextId() : int
+        +findTeacher(int) : Teacher
+        +findDepartment(int) : Department
+        +findCourse(String) : Course
+        +findAccount(String) : Account
+        +findPlan(Teacher, String) : WorkloadPlan
+        +addPlan(WorkloadPlan)
+        +findPublication(int) : Publication
+    }
+}
+
+package "uis.service" {
+    class AuthService {
+        +login(String, String) : Session
+    }
+    class StaffService {
+        +createDepartment(Session, String) : Department
+        +hireTeacher(Session, String, Position, int, String, String) : Teacher
+        +assignDegree(Session, int, AcademicDegree)
+        +assignTitle(Session, int, AcademicTitle)
+        +appointHead(Session, int, int)
+        +dismissTeacher(Session, int)
+    }
+    class WorkloadService {
+        +assignCourse(Session, int, String, int, String) : WorkloadPlan
+        +checkLoadLimit(Teacher, WorkloadPlan, int)
+        +submitPlan(Session, String)
+        +getMyPlan(Session, String) : WorkloadPlan
+        +approvePlan(Session, int, String)
+        +departmentReport(Session, String) : List<String>
+    }
+    class ResearchService {
+        +registerPublication(Session, String, int, String) : Publication
+        +addCoauthor(Session, int, int)
+        +getMyPublications(Session) : List<Publication>
+    }
+}
+
+package "uis.exception" {
+    class UisException
+    class AuthenticationException
+    class AccessDeniedException
+    class BusinessRuleException
+    AuthenticationException --|> UisException
+    AccessDeniedException --|> UisException
+    BusinessRuleException --|> UisException
+}
+
+Department "1" o-- "*" Teacher : сотрудники
+Department "1" --> "0..1" Teacher : заведующий
+Teacher --> Position
+Teacher --> AcademicDegree
+Teacher --> AcademicTitle
+WorkloadPlan "1" *-- "*" TeachingAssignment
+TeachingAssignment --> Course
+WorkloadPlan --> Teacher
+WorkloadPlan --> PlanStatus
+Publication "*" --> "1..*" Teacher : авторы
+Account --> Role
+Account "0..*" --> "0..1" Teacher : владелец
+Session --> Account
+AuthService ..> UniversityRepository
+StaffService ..> UniversityRepository
+WorkloadService ..> UniversityRepository
+ResearchService ..> UniversityRepository
+AuthService ..> Session : создаёт
+UniversityRepository o-- Teacher
+UniversityRepository o-- Department
+UniversityRepository o-- WorkloadPlan
+UniversityRepository o-- Publication
+UniversityRepository o-- Account
+UniversityRepository o-- Course
+@enduml

@@ -1,0 +1,43 @@
+@startuml activity-assign-workload
+!theme plain
+title Диаграмма активностей: «Назначить учебную нагрузку» (UC7 + UC8)
+skinparam activityDiamondBackgroundColor #FFFDE7
+
+start
+:Заведующий входит в систему\n(AuthService.login);
+if (Логин и пароль верны?) then (да)
+else (нет)
+  :AuthenticationException\n«Неверный логин или пароль»;
+  stop
+endif
+:Открыть план нагрузки преподавателя\nна учебный год;
+if (Роль — заведующий кафедрой?) then (да)
+else (нет)
+  :AccessDeniedException\n«Недостаточно прав»;
+  stop
+endif
+:Выбрать преподавателя и дисциплину\n(WorkloadService.assignCourse);
+if (Преподаватель из своей кафедры\nи дисциплина существует?) then (да)
+else (нет)
+  :BusinessRuleException\n«Сотрудник/дисциплина не найдены»;
+  stop
+endif
+partition "<<include>> Проверить допустимую нагрузку (UC8)" {
+  :Подсчёт часов: totalHours() + новые часы;
+  if (Не превышает предел для должности\n(Position.getMaxYearlyHours())?) then (да)
+  else (нет)
+    :BusinessRuleException\n«Превышена допустимая нагрузка»;
+    stop
+  endif
+}
+:Добавить назначение в план\n(план остаётся в статусе DRAFT);
+:Преподаватель просматривает план\nи подаёт его на утверждение (submit, UC12);
+if (План — черновик и не пуст?) then (да)
+else (нет)
+  :BusinessRuleException\n«Нельзя подать пустой план /\nтолько черновик»;
+  stop
+endif
+:Заведующий утверждает план\n(approvePlan, UC9);
+:Статус плана — APPROVED;\nnote right: дальнейшее изменение\nнагрузки запрещено
+stop
+@enduml

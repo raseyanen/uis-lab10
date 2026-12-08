@@ -9,13 +9,14 @@
 | Путь | Содержимое |
 |---|---|
 | `src/uis/...` | исходный код (`model`, `repo`, `service`, `exception`, `Main`) |
-| `docs/usecase-diagram.png` | диаграмма прецедентов |
-| `docs/class-diagram.png` (`.dot`) | диаграмма классов |
-| `docs/sequence-*.png` (`.mmd`) | диаграммы последовательностей (4 шт.) |
-| `docs/state-workload-plan.png` (`.mmd`) | диаграмма состояний плана нагрузки |
-| `docs/text-analysis.md` | текстовый анализ требований → прецеденты и классы |
-| `docs/run-screenshot.png`, `docs/run-output.txt` | результат выполнения |
-| `visual-paradigm/` | сюда кладётся проект Visual Paradigm (`.vpp`), см. раздел «Visual Paradigm» |
+| `docs/diagrams/analysis/` | текстовый анализ требований, скрипт и диаграмма прецедентов |
+| `docs/diagrams/design/` | **диаграмма классов до реинжиниринга** (`class-before.puml/.png`) и текущая диаграмма классов (`.mmd`, `.dot`, `.png`) |
+| `docs/diagrams/activity/` | **диаграмма активностей** «Назначить учебную нагрузку» (PlantUML + Mermaid + PNG) |
+| `docs/diagrams/runtime/` | диаграммы последовательностей (4 шт., `.mmd` + `.png`) и результат выполнения |
+| `docs/diagrams/state/` | диаграмма состояний плана нагрузки (`.mmd` + `.png`) |
+| `visual-paradigm/` | проект Visual Paradigm (`.vpp`), см. раздел «Visual Paradigm» |
+
+Подробнее о форматах и просмотре — `docs/diagrams/README.md`.
 
 ## Запуск
 
@@ -24,11 +25,11 @@ javac -encoding UTF-8 -d out $(find src -name "*.java")
 java -cp out uis.Main
 ```
 
-![Результат выполнения](docs/run-screenshot.png)
+![Результат выполнения](docs/diagrams/runtime/run-screenshot.png)
 
 ## Диаграмма прецедентов
 
-![Use case](docs/usecase-diagram.png)
+![Use case](docs/diagrams/analysis/usecase-diagram.png)
 
 Актёры: **Сотрудник отдела кадров**, **Преподаватель**, **Заведующий кафедрой** (обобщение: заведующий — тоже преподаватель,
 поэтому ему доступны все прецеденты преподавателя). Система моделируется единственной: граница — вся УИС.
@@ -54,9 +55,24 @@ java -cp out uis.Main
 | UC14 Добавить соавторов (`extend` UC13) | Преподаватель | `ResearchService.addCoauthor` |
 | UC15 Просмотреть свои публикации | Преподаватель | `ResearchService.getMyPublications` |
 
-## Диаграмма классов
+## Диаграмма классов (до реинжиниринга)
 
-![Class diagram](docs/class-diagram.png)
+Полная модель исходного кода: все классы, атрибуты, операции, перечисления и связи
+(PlantUML-исходник — `docs/diagrams/design/class-before.puml`).
+
+![Class diagram before reengineering](docs/diagrams/design/class-before.png)
+
+## Диаграмма классов (итоговая, упрощённая)
+
+![Class diagram](docs/diagrams/design/class-diagram.png)
+
+## Диаграмма активностей
+
+Процесс «Назначить учебную нагрузку» (UC7 + включаемый UC8) от входа в систему до утверждения плана,
+с ветвлениями по бизнес-правилам и исключениям. Исходники: PlantUML (`activity-assign-workload.puml`)
+и Mermaid (`activity-assign-workload.mmd`) в `docs/diagrams/activity/`.
+
+![Activity diagram](docs/diagrams/activity/activity-assign-workload.png)
 
 ## Поведенческие диаграммы
 
@@ -64,17 +80,17 @@ java -cp out uis.Main
 
 | Диаграмма | Прецедент |
 |---|---|
-| ![](docs/sequence-login.png) | UC1 Войти в систему |
-| ![](docs/sequence-hire-teacher.png) | UC3 Принять преподавателя на работу |
-| ![](docs/sequence-assign-workload.png) | UC7 + UC8 Назначить учебную нагрузку |
-| ![](docs/sequence-approve-plan.png) | UC9 Утвердить план нагрузки |
-| ![](docs/state-workload-plan.png) | состояния `WorkloadPlan` (UC7, UC12, UC9) |
+| ![](docs/diagrams/runtime/sequence-login.png) | UC1 Войти в систему |
+| ![](docs/diagrams/runtime/sequence-hire-teacher.png) | UC3 Принять преподавателя на работу |
+| ![](docs/diagrams/runtime/sequence-assign-workload.png) | UC7 + UC8 Назначить учебную нагрузку |
+| ![](docs/diagrams/runtime/sequence-approve-plan.png) | UC9 Утвердить план нагрузки |
+| ![](docs/diagrams/state/state-workload-plan.png) | состояния `WorkloadPlan` (UC7, UC12, UC9) |
 
 ## Visual Paradigm (реинжиниринг)
 
 Файл `.vpp` собирается в самой Visual Paradigm (проект нельзя сгенерировать вне программы):
 
 1. **Reverse engineering:** *Tools → Code → Instant Reverse → Java*, добавить папку `src`, получить диаграмму классов.
-2. **Use Case Diagram:** создать по `docs/usecase-diagram.png` (актёры, 15 прецедентов, `include`, `extend`, обобщение актёров).
-3. **Sequence Diagram:** создать по `docs/sequence-*.png` (или *Tools → Code → Instant Generator* из методов).
+2. **Use Case Diagram:** создать по `docs/diagrams/analysis/usecase-diagram.png` (актёры, 15 прецедентов, `include`, `extend`, обобщение актёров).
+3. **Sequence Diagram:** создать по `docs/diagrams/runtime/sequence-*.png` (или *Tools → Code → Instant Generator* из методов).
 4. Сохранить проект в `visual-paradigm/uis.vpp` и сделать скрин диаграмм из VP.
