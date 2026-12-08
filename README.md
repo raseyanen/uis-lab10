@@ -85,12 +85,3 @@ java -cp out uis.Main
 | ![](docs/diagrams/runtime/sequence-assign-workload.png) | UC7 + UC8 Назначить учебную нагрузку |
 | ![](docs/diagrams/runtime/sequence-approve-plan.png) | UC9 Утвердить план нагрузки |
 | ![](docs/diagrams/state/state-workload-plan.png) | состояния `WorkloadPlan` (UC7, UC12, UC9) |
-
-## Visual Paradigm (реинжиниринг)
-
-Файл `.vpp` собирается в самой Visual Paradigm (проект нельзя сгенерировать вне программы):
-
-1. **Reverse engineering:** *Tools → Code → Instant Reverse → Java*, добавить папку `src`, получить диаграмму классов.
-2. **Use Case Diagram:** создать по `docs/diagrams/analysis/usecase-diagram.png` (актёры, 15 прецедентов, `include`, `extend`, обобщение актёров).
-3. **Sequence Diagram:** создать по `docs/diagrams/runtime/sequence-*.png` (или *Tools → Code → Instant Generator* из методов).
-4. Сохранить проект в `visual-paradigm/uis.vpp` и сделать скрин диаграмм из VP.
