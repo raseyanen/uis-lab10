@@ -9,6 +9,7 @@ package "uis.model" {
         TEACHER
         DEPARTMENT_HEAD
         HR_OFFICER
+        --
         -title : String
         +getTitle() : String
     }
@@ -17,14 +18,27 @@ package "uis.model" {
         SENIOR_LECTURER
         ASSOCIATE_PROFESSOR
         PROFESSOR
+        --
         -title : String
         -maxYearlyHours : int
         +getTitle() : String
         +getMaxYearlyHours() : int
     }
-    enum AcademicDegree { NONE; CANDIDATE; DOCTOR }
-    enum AcademicTitle { NONE; ASSOCIATE_PROFESSOR; PROFESSOR }
-    enum PlanStatus { DRAFT; SUBMITTED; APPROVED }
+    enum AcademicDegree {
+        NONE
+        CANDIDATE
+        DOCTOR
+    }
+    enum AcademicTitle {
+        NONE
+        ASSOCIATE_PROFESSOR
+        PROFESSOR
+    }
+    enum PlanStatus {
+        DRAFT
+        SUBMITTED
+        APPROVED
+    }
 
     class Teacher {
         -id : int
