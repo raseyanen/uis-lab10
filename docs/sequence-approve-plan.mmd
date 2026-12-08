@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor H as Заведующий кафедрой
+    participant W as :WorkloadService
+    participant S as :Session
+    participant R as :UniversityRepository
+    participant P as :WorkloadPlan
+    Note over H,P: Прецедент «Утвердить план нагрузки»
+    H->>W: approvePlan(session, teacherId, academicYear)
+    W->>S: requireRole(DEPARTMENT_HEAD)
+    W->>R: findTeacher(teacherId)
+    R-->>W: teacher
+    W->>S: getTeacher()
+    W->>R: findPlan(teacher, academicYear)
+    R-->>W: plan
+    W->>P: approve()
+    P-->>W: статус APPROVED

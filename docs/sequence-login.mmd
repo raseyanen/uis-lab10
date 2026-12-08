@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor U as Пользователь
+    participant A as :AuthService
+    participant R as :UniversityRepository
+    participant Ac as :Account
+    participant S as :Session
+    Note over U,S: Прецедент «Войти в систему»
+    U->>A: login(login, password)
+    A->>R: findAccount(login)
+    R-->>A: account
+    alt аккаунт найден
+        A->>Ac: checkPassword(password)
+        Ac-->>A: true
+        A->>S: create(account)
+        A-->>U: session
+    else не найден или пароль неверен
+        A-->>U: AuthenticationException
+    end

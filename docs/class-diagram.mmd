@@ -1,0 +1,144 @@
+classDiagram
+    direction LR
+    class Role {
+        <<enumeration>>
+        TEACHER
+        DEPARTMENT_HEAD
+        HR_OFFICER
+    }
+    class Position {
+        <<enumeration>>
+        ASSISTANT
+        SENIOR_LECTURER
+        ASSOCIATE_PROFESSOR
+        PROFESSOR
+        +getTitle() String
+        +getMaxYearlyHours() int
+    }
+    class AcademicDegree {
+        <<enumeration>>
+        NONE
+        CANDIDATE
+        DOCTOR
+    }
+    class AcademicTitle {
+        <<enumeration>>
+        NONE
+        ASSOCIATE_PROFESSOR
+        PROFESSOR
+    }
+    class PlanStatus {
+        <<enumeration>>
+        DRAFT
+        SUBMITTED
+        APPROVED
+    }
+    class Teacher {
+        -int id
+        -String fullName
+        -boolean active
+        +getPosition() Position
+        +getDepartment() Department
+        +setDegree(AcademicDegree)
+        +setTitle(AcademicTitle)
+        +dismiss()
+    }
+    class Department {
+        -int id
+        -String name
+        +addTeacher(Teacher)
+        +setHead(Teacher)
+        +getTeachers() List~Teacher~
+    }
+    class Course {
+        -String code
+        -String title
+    }
+    class TeachingAssignment {
+        -int hours
+        +getHours() int
+    }
+    class WorkloadPlan {
+        -String academicYear
+        -PlanStatus status
+        +totalHours() int
+        +addAssignment(Course, int)
+        +submit()
+        +approve()
+    }
+    class Publication {
+        -int id
+        -String title
+        -int year
+        -String journal
+        +addAuthor(Teacher)
+    }
+    class Account {
+        -String login
+        -Role role
+        +checkPassword(String) boolean
+        +setRole(Role)
+    }
+    class Session {
+        +requireRole(Role...)
+        +getTeacher() Teacher
+        +getRole() Role
+    }
+    class UniversityRepository {
+        +nextId() int
+        +findTeacher(int) Teacher
+        +findDepartment(int) Department
+        +findCourse(String) Course
+        +findAccount(String) Account
+        +findPlan(Teacher, String) WorkloadPlan
+        +addPlan(WorkloadPlan)
+        +findPublication(int) Publication
+    }
+    class AuthService {
+        +login(String, String) Session
+    }
+    class StaffService {
+        +createDepartment(Session, String) Department
+        +hireTeacher(Session, String, Position, int, String, String) Teacher
+        +assignDegree(Session, int, AcademicDegree)
+        +assignTitle(Session, int, AcademicTitle)
+        +appointHead(Session, int, int)
+        +dismissTeacher(Session, int)
+    }
+    class WorkloadService {
+        +assignCourse(Session, int, String, int, String) WorkloadPlan
+        +checkLoadLimit(Teacher, WorkloadPlan, int)
+        +submitPlan(Session, String)
+        +getMyPlan(Session, String) WorkloadPlan
+        +approvePlan(Session, int, String)
+        +departmentReport(Session, String) List~String~
+    }
+    class ResearchService {
+        +registerPublication(Session, String, int, String) Publication
+        +addCoauthor(Session, int, int)
+        +getMyPublications(Session) List~Publication~
+    }
+    Department "1" o-- "*" Teacher : сотрудники
+    Department "1" --> "0..1" Teacher : заведующий
+    Teacher --> Position
+    Teacher --> AcademicDegree
+    Teacher --> AcademicTitle
+    WorkloadPlan "1" *-- "*" TeachingAssignment
+    TeachingAssignment --> Course
+    WorkloadPlan --> Teacher
+    WorkloadPlan --> PlanStatus
+    Publication "*" --> "1..*" Teacher : авторы
+    Account --> Role
+    Account "*" --> "0..1" Teacher : владелец
+    Session --> Account
+    AuthService ..> UniversityRepository
+    StaffService ..> UniversityRepository
+    WorkloadService ..> UniversityRepository
+    ResearchService ..> UniversityRepository
+    AuthService ..> Session : создаёт
+    UniversityRepository o-- Teacher
+    UniversityRepository o-- Department
+    UniversityRepository o-- WorkloadPlan
+    UniversityRepository o-- Publication
+    UniversityRepository o-- Account
+    UniversityRepository o-- Course

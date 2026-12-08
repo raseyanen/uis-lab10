@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> DRAFT : создание плана (assignCourse)
+    DRAFT --> DRAFT : addAssignment()
+    DRAFT --> SUBMITTED : submit()
+    SUBMITTED --> APPROVED : approve()
+    APPROVED --> [*]

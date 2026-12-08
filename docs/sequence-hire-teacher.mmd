@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor HR as Сотрудник отдела кадров
+    participant SS as :StaffService
+    participant S as :Session
+    participant R as :UniversityRepository
+    participant D as :Department
+    participant T as :Teacher
+    participant Ac as :Account
+    Note over HR,Ac: Прецедент «Принять преподавателя на работу»
+    HR->>SS: hireTeacher(session, fullName, position, departmentId, login, password)
+    SS->>S: requireRole(HR_OFFICER)
+    SS->>R: findDepartment(departmentId)
+    R-->>SS: department
+    SS->>R: findAccount(login)
+    R-->>SS: null
+    SS->>R: nextId()
+    SS->>T: create(id, fullName, position, department)
+    SS->>D: addTeacher(teacher)
+    SS->>R: addTeacher(teacher)
+    SS->>Ac: create(login, password, TEACHER, teacher)
+    SS->>R: addAccount(account)
+    SS-->>HR: teacher

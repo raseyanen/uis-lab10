@@ -1,0 +1,75 @@
+digraph UIS {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.45, ranksep=0.9, labelloc=t, fontsize=18,
+         label="Диаграмма классов: Университетская информационная система (НПС)"];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge  [fontname="DejaVu Sans", fontsize=10, arrowsize=0.8];
+
+  subgraph cluster_service { label="uis.service"; style="rounded,dashed"; color="#7a7a7a"; fontsize=12;
+    AuthService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f0fe">
+      <tr><td border="1" sides="b"><b>AuthService</b></td></tr>
+      <tr><td align="left">+ login(login, password): Session</td></tr></table>>];
+    StaffService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f0fe">
+      <tr><td border="1" sides="b"><b>StaffService</b></td></tr>
+      <tr><td align="left">+ createDepartment(Session, name): Department<br align="left"/>+ hireTeacher(Session, fullName, Position, departmentId, login, password): Teacher<br align="left"/>+ assignDegree(Session, teacherId, AcademicDegree)<br align="left"/>+ assignTitle(Session, teacherId, AcademicTitle)<br align="left"/>+ appointHead(Session, departmentId, teacherId)<br align="left"/>+ dismissTeacher(Session, teacherId)<br align="left"/></td></tr></table>>];
+    WorkloadService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f0fe">
+      <tr><td border="1" sides="b"><b>WorkloadService</b></td></tr>
+      <tr><td align="left">+ assignCourse(Session, teacherId, courseCode, hours, year): WorkloadPlan<br align="left"/>+ checkLoadLimit(Teacher, WorkloadPlan, extraHours)<br align="left"/>+ submitPlan(Session, year)<br align="left"/>+ getMyPlan(Session, year): WorkloadPlan<br align="left"/>+ approvePlan(Session, teacherId, year)<br align="left"/>+ departmentReport(Session, year): List&lt;String&gt;<br align="left"/></td></tr></table>>];
+    ResearchService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f0fe">
+      <tr><td border="1" sides="b"><b>ResearchService</b></td></tr>
+      <tr><td align="left">+ registerPublication(Session, title, year, journal): Publication<br align="left"/>+ addCoauthor(Session, publicationId, teacherId)<br align="left"/>+ getMyPublications(Session): List&lt;Publication&gt;<br align="left"/></td></tr></table>>];
+  }
+
+  Session [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff4e0">
+      <tr><td border="1" sides="b"><b>Session</b></td></tr>
+      <tr><td align="left">+ requireRole(Role...)<br align="left"/>+ getTeacher(): Teacher<br align="left"/>+ getRole(): Role<br align="left"/></td></tr></table>>];
+  Account [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff4e0">
+      <tr><td border="1" sides="b"><b>Account</b></td></tr>
+      <tr><td align="left">- login: String<br align="left"/>- role: Role<br align="left"/></td></tr>
+      <tr><td align="left" border="1" sides="t">+ checkPassword(String): boolean<br align="left"/>+ setRole(Role)<br align="left"/></td></tr></table>>];
+
+  Repo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#eaf7ea">
+      <tr><td border="1" sides="b"><b>UniversityRepository</b></td></tr>
+      <tr><td align="left">+ nextId(): int<br align="left"/>+ findTeacher(int): Teacher / addTeacher(Teacher)<br align="left"/>+ findDepartment(int): Department / addDepartment(Department)<br align="left"/>+ findCourse(String): Course / addCourse(Course)<br align="left"/>+ findAccount(String): Account / addAccount(Account)<br align="left"/>+ findAccountByTeacher(Teacher): Account<br align="left"/>+ findPlan(Teacher, year): WorkloadPlan / addPlan(WorkloadPlan)<br align="left"/>+ findPublication(int): Publication / addPublication(Publication)<br align="left"/>+ findPublicationsOf(Teacher): List&lt;Publication&gt;<br align="left"/></td></tr></table>>];
+
+  Teacher [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>Teacher</b></td></tr>
+      <tr><td align="left">- id: int<br align="left"/>- fullName: String<br align="left"/>- active: boolean<br align="left"/></td></tr>
+      <tr><td align="left" border="1" sides="t">+ getPosition(): Position<br align="left"/>+ getDepartment(): Department<br align="left"/>+ setDegree(AcademicDegree)<br align="left"/>+ setTitle(AcademicTitle)<br align="left"/>+ dismiss()<br align="left"/></td></tr></table>>];
+  Department [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>Department</b></td></tr>
+      <tr><td align="left">- id: int<br align="left"/>- name: String<br align="left"/></td></tr>
+      <tr><td align="left" border="1" sides="t">+ addTeacher(Teacher)<br align="left"/>+ setHead(Teacher)<br align="left"/>+ getTeachers(): List&lt;Teacher&gt;<br align="left"/></td></tr></table>>];
+  WorkloadPlan [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>WorkloadPlan</b></td></tr>
+      <tr><td align="left">- academicYear: String<br align="left"/>- status: PlanStatus<br align="left"/></td></tr>
+      <tr><td align="left" border="1" sides="t">+ totalHours(): int<br align="left"/>+ addAssignment(Course, hours)<br align="left"/>+ submit()<br align="left"/>+ approve()<br align="left"/></td></tr></table>>];
+  TeachingAssignment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>TeachingAssignment</b></td></tr>
+      <tr><td align="left">- hours: int<br align="left"/></td></tr></table>>];
+  Course [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>Course</b></td></tr>
+      <tr><td align="left">- code: String<br align="left"/>- title: String<br align="left"/></td></tr></table>>];
+  Publication [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#ffffff">
+      <tr><td border="1" sides="b"><b>Publication</b></td></tr>
+      <tr><td align="left">- id: int<br align="left"/>- title: String<br align="left"/>- year: int<br align="left"/>- journal: String<br align="left"/></td></tr>
+      <tr><td align="left" border="1" sides="t">+ addAuthor(Teacher)<br align="left"/></td></tr></table>>];
+
+  Enums [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f3f3f3">
+      <tr><td border="1" sides="b">«enumeration»</td></tr>
+      <tr><td align="left"><b>Role</b>: TEACHER, DEPARTMENT_HEAD, HR_OFFICER<br align="left"/><b>Position</b>: ASSISTANT, SENIOR_LECTURER, ASSOCIATE_PROFESSOR, PROFESSOR<br align="left"/><b>AcademicDegree</b>: NONE, CANDIDATE, DOCTOR<br align="left"/><b>AcademicTitle</b>: NONE, ASSOCIATE_PROFESSOR, PROFESSOR<br align="left"/><b>PlanStatus</b>: DRAFT, SUBMITTED, APPROVED<br align="left"/></td></tr></table>>];
+
+  edge [style=dashed, arrowhead=vee, color="#555555"];
+  AuthService -> Session [label="создаёт"];
+  AuthService -> Repo; StaffService -> Repo; WorkloadService -> Repo; ResearchService -> Repo;
+  edge [style=solid, arrowhead=vee, color="#222222"];
+  Session -> Account;
+  Account -> Teacher [label="владелец 0..1", headlabel=""];
+  Repo -> Teacher [dir=back, arrowtail=odiamond, arrowhead=none, label="хранит все сущности *"];
+  Repo -> Department [arrowhead=none, style=invis];
+  Department -> Teacher [label="сотрудники *", arrowtail=diamond, dir=both, arrowhead=vee];
+  WorkloadPlan -> Teacher [label="преподаватель 1"];
+  WorkloadPlan -> TeachingAssignment [label="1..*", arrowtail=diamond, dir=both, arrowhead=none, arrowtail=diamond];
+  TeachingAssignment -> Course;
+  Publication -> Teacher [label="авторы 1..*"];
+  Teacher -> Enums [style=dotted, label="Position, AcademicDegree, AcademicTitle"];
+}

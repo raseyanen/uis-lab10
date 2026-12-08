@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor H as Заведующий кафедрой
+    participant W as :WorkloadService
+    participant S as :Session
+    participant R as :UniversityRepository
+    participant T as :Teacher
+    participant P as :WorkloadPlan
+    Note over H,P: Прецедент «Назначить учебную нагрузку» (включает «Проверить допустимую нагрузку»)
+    H->>W: assignCourse(session, teacherId, courseCode, hours, academicYear)
+    W->>S: requireRole(DEPARTMENT_HEAD)
+    W->>R: findTeacher(teacherId)
+    R-->>W: teacher
+    W->>S: getTeacher()
+    W->>R: findCourse(courseCode)
+    R-->>W: course
+    W->>R: findPlan(teacher, academicYear)
+    R-->>W: plan или null
+    opt плана ещё нет
+        W->>P: create(teacher, academicYear)
+        W->>R: addPlan(plan)
+    end
+    W->>W: checkLoadLimit(teacher, plan, hours)
+    W->>T: getPosition()
+    W->>P: totalHours()
+    alt лимит превышен
+        W-->>H: BusinessRuleException
+    else в пределах нормы
+        W->>P: addAssignment(course, hours)
+        W-->>H: plan
+    end
